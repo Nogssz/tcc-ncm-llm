@@ -1,7 +1,7 @@
 {
   "conjunto": "devtudo",
   "modelo": "qwen3:8b",
-  "rotulo": "tudo_qwen3_abreviacoes_1_regra_secao17_1_conhecimento_gt_conhecimento_primeiro_1",
+  "rotulo": "tudo_qwen3_abreviacoes_1_regra_secao17_1_conhecimento_loja_a_conhecimento_primeiro_1",
   "config": {
     "abreviacoes": true,
     "regra_secao17": true,

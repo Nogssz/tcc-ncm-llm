@@ -1065,7 +1065,7 @@
    }
   ]
  },
- "knn (base GT)": {
+ "knn (base Loja A)": {
   "top1": 25.6,
   "top3": 34.4,
   "ms_por_caso": 3,
