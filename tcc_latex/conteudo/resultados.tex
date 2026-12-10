@@ -33,11 +33,11 @@ Os números também mostram o limite dessa verificação: nas bases reais, os c�
 
 \section{Detecção de NCM Possivelmente Incorreto}
 
-A Tabela~\ref{tab:regras_deteccao} apresenta as regras de decisão avaliadas no DEV2, com os erros plantados, e nos casos reais da Loja B. A regra adotada foi escolhida no DEV2. Dos 98 casos previstos no DEV2, um (o produto ``BOBINA DE IGNICAO'' com NCM errado) não foi medido por falha de execução, o que resulta em 97 casos.
+A Tabela~\ref{tab:regras_deteccao} apresenta as regras de detecção avaliadas no DEV2, com os erros plantados, e nos casos reais da Loja B. A regra adotada foi escolhida no DEV2. Dos 98 casos previstos no DEV2, um (o produto ``BOBINA DE IGNICAO'' com NCM errado) não foi medido por falha de execução, o que resulta em 97 casos.
 
 \begin{table}[H]
 \centering
-\caption{Regras de detecção de NCM incorreto nos conjuntos de desenvolvimento}
+\caption{Regras de detecção de NCM incorreto no DEV2 (erros plantados) e na Loja B (erros reais)}
 \label{tab:regras_deteccao}
 \small
 \begin{tabular}{p{5.9cm} c c c c}
@@ -58,7 +58,30 @@ No DEV2, a regra adotada apontou todos os erros de troca (19/19) e de capítulo 
 
 Nos casos reais da Loja B, a regra adotada apontou os 40 produtos cadastrados com o código ``coringa'' de para-choques, como emblemas, correias, retentores e juntas de motor. Entre os 40 produtos presumidos corretos, 9 foram apontados. A inspeção desses alarmes mostrou que ao menos dois parecem ser erros reais da loja, e não do sistema: um coxim de radiador classificado como parte de caixa de câmbio (8708.40.90) e um cilindro auxiliar de embreagem classificado como parte de freio (8708.30.90), quando a NCM possui item próprio para embreagens (8708.93.00). Outros alarmes decorreram de abreviações não expandidas, como ``PRF SXTV'' (parafuso sextavado).
 
-No TESTE2, com 50 produtos com o NCM correto e 50 com erros plantados, a regra adotada foi medida uma única vez e obteve acurácia de 86,0\%, com alarme falso de 6,0\% (3 dos 50 produtos corretos). Foram apontados 39 dos 50 erros (78,0\%): todos os erros de troca (20/20), 14 dos 15 erros de capítulo e apenas 5 dos 15 erros de vizinho, o que confirma a dificuldade observada no desenvolvimento. Entre as regras não adotadas, a que inclui a comparação lado a lado teria apontado mais erros de vizinho (10/15), com acurácia de 88,0\% e alarme falso de 14,0\%; a escolha, feita no desenvolvimento, não foi alterada após a medição. A regra adotada privilegia, portanto, poucos alarmes falsos, o que é desejável em uma verificação que percorre todo o cadastro, em troca de deixar passar parte dos erros mais sutis.
+No TESTE2, com 50 produtos com o NCM correto e 50 com erros plantados, a regra adotada foi medida uma única vez. A Tabela~\ref{tab:deteccao_teste2} apresenta o resultado por tipo de erro, ao lado dos casos reais da Loja B, com os intervalos de confiança de 95\%.
+
+\begin{table}[H]
+\centering
+\caption{Detecção de NCM incorreto com a regra adotada no TESTE2 e na Loja B}
+\label{tab:deteccao_teste2}
+\small
+\begin{tabular}{p{4.6cm} c c}
+\hline
+\textbf{Medida} & \textbf{TESTE2 (erros plantados)} & \textbf{Loja B (erros reais)} \\
+\hline
+Erros de troca apontados & 20/20 (100,0\%) & -- \\
+Erros de capítulo apontados & 14/15 (93,3\%) & -- \\
+Erros de vizinho apontados & 5/15 (33,3\%) & -- \\
+Total de erros apontados & 39/50 (78,0\%; 64,8--87,2) & 40/40 (100,0\%; 91,2--100,0) \\
+Erros apontados, exceto troca & 19/30 (63,3\%; 45,5--78,1) & -- \\
+Alarme falso & 3/50 (6,0\%; 2,1--16,2) & 9/40 (22,5\%; 12,3--37,5) \\
+Acurácia & 86/100 (86,0\%; 77,9--91,5) & 71/80 (88,8\%; 80,0--94,0) \\
+\hline
+\end{tabular}
+\fonte{O autor (2026). Entre parênteses, a proporção e o intervalo de confiança de 95\% (Wilson).}
+\end{table}
+
+Os erros de troca, em que o código pertence a um produto de outro tipo, são os mais fáceis de perceber e elevam a taxa total: sem eles, a detecção cai para 63,3\%, e os erros de vizinho continuam os mais difíceis, o que confirma o observado no desenvolvimento. O alarme falso também depende do conjunto: 6,0\% nos produtos corretos do TESTE2, cujas descrições foram escritas para os testes, e 22,5\% nos produtos presumidos corretos da Loja B, que têm descrições reais, mais abreviadas, e entre os quais há erros reais da própria loja. Entre as regras não adotadas, a que inclui a comparação lado a lado teria apontado mais erros de vizinho (10/15), com acurácia de 88,0\% e alarme falso de 14,0\%; a escolha, feita no desenvolvimento, não foi alterada após a medição. A regra adotada privilegia, portanto, poucos alarmes falsos, o que é desejável em uma verificação que percorre todo o cadastro, em troca de deixar passar parte dos erros mais sutis.
 
 O tempo da verificação ficou entre 17 e 25 segundos por produto, pois inclui a sugestão completa e uma pergunta adicional ao modelo.
 
@@ -83,7 +106,26 @@ Busca e escolha, após ajustes no conjunto dev15 & 10/15 (66,7\%) & 13/15 (86,7\
 
 O Qwen2.5 7B superou o Llama 3.1 8B nas duas versões, com tempo semelhante, e foi adotado na primeira fase. Na inspeção das respostas, ele demonstrou melhor compreensão das descrições em português e seguiu com mais consistência as regras do \textit{prompt}. Esses números, contudo, são otimistas: quando a versão que atingiu 86,7\% no dev15 foi medida pela primeira vez no conjunto teste, acertou a opção única em apenas 14 de 33 produtos (42,4\%), diferença que ilustra o superajuste discutido na seção~\ref{sec:avaliacao}.
 
-Na segunda fase, com o processo final e os mesmos recursos (expansão de abreviações e Nota 2 da Seção XVII), o Qwen3 8B acertou 52,2\% em primeiro lugar e 67,8\% entre as três opções nos 90 produtos de desenvolvimento, contra 47,2\% e 59,6\% do Qwen2.5 7B, com 14,5 segundos por produto. O Qwen3 foi usado sem o modo de raciocínio explícito, para manter o tempo compatível com o uso diário; o efeito desse modo sobre o acerto não foi avaliado.
+Na segunda fase, os dois modelos da família Qwen foram comparados novamente, com o processo final e os mesmos recursos (expansão de abreviações e Nota 2 da Seção XVII), nos 90 produtos de desenvolvimento, como mostra a Tabela~\ref{tab:modelos_fase2}.
+
+\begin{table}[H]
+\centering
+\caption{Comparação entre modelos na segunda fase (dev + DEV2, 90 produtos)}
+\label{tab:modelos_fase2}
+\begin{tabular}{p{7.0cm} c c}
+\hline
+\textbf{Métrica} & \textbf{Qwen2.5 7B} & \textbf{Qwen3 8B} \\
+\hline
+Acerto em 1º lugar & 47,2\% & 52,2\% \\
+Acerto entre as 3 opções & 59,6\% & 67,8\% \\
+Código correto entre os candidatos da busca & 79,8\% & 77,8\% \\
+Tempo médio por produto & 12,5 s & 14,5 s \\
+\hline
+\end{tabular}
+\fonte{O autor (2026). No Qwen2.5 7B, um dos 90 produtos não foi medido por falha do servidor local, e as proporções se referem a 89 produtos.}
+\end{table}
+
+Com candidatos semelhantes, o Qwen3 8B acertou mais, ao custo de cerca de 2 segundos a mais por produto, e foi adotado. Ele foi usado sem o modo de raciocínio explícito, para manter o tempo compatível com o uso diário; o efeito desse modo sobre o acerto não foi avaliado.
 
 \section{Evolução das Versões no Desenvolvimento}
 
@@ -126,7 +168,7 @@ Qwen3 8B + expansão de abreviações & 52,2\% & 64,4\% \\
 \fonte{O autor (2026).}
 \end{table}
 
-O maior ganho veio da base de conhecimento, e ele se concentrou nos produtos automotivos: nos 31 produtos automotivos do desenvolvimento, o acerto passou de 58\% para 90\% em primeiro lugar e de 71\% para 97\% entre as três opções, enquanto nos 59 produtos de outros setores ficou praticamente igual, já que as duas lojas vendem autopeças. As tentativas descartadas na segunda fase são descritas no Capítulo~\ref{cap:desenvolvimento}.
+O maior ganho veio da base de conhecimento, e ele se concentrou nos produtos automotivos: nos 31 produtos automotivos do desenvolvimento, o acerto passou de 58\% para 90\% em primeiro lugar e de 71\% para 97\% entre as três opções, enquanto nos 59 produtos de outros setores ficou praticamente igual, já que as duas lojas vendem autopeças. As tentativas descartadas na segunda fase são descritas na seção~\ref{sec:evolucao}.
 
 A base de conhecimento também foi avaliada sozinha, sem modelo de linguagem, dentro das próprias lojas, consultando 80\% dos produtos para classificar os outros 20\%. Na Loja A, o NCM mais votado estava correto em 66,5\% dos casos e entre os três mais votados em 80,2\%; na Loja B, em 64,7\% e 83,4\%. Quando uma loja consultava apenas a outra, o acerto caía para 46,3\% e 65,5\% (Loja A consultando a Loja B) e 31,1\% e 47,0\% (Loja B consultando a Loja A). O conhecimento mais valioso, portanto, é o da própria empresa, o que reforça o papel da memória de classificações à medida que o operador aprova sugestões.
 
@@ -152,7 +194,7 @@ Base de conhecimento + busca, sem LLM & 35,6\% & 51,1\% & 28,0\% & 46,0\% \\
 \fonte{O autor (2026).}
 \end{table}
 
-No conjunto de teste, a versão final acertou em primeiro lugar 48,0\% dos produtos, contra 20,0\% da busca sozinha e 28,0\% da melhor combinação sem modelo: como a versão final também consulta a base de conhecimento, a comparação justa é com esta última, em relação à qual o LLM acrescentou 20 pontos percentuais em primeiro lugar e 12 pontos entre as três opções. A diferença tem duas origens. A primeira é a escolha: a busca devolve dezenas de candidatos, muitos de palavras coincidentes, e o modelo identifica entre eles o que corresponde ao produto. A segunda é a análise do produto: a descrição técnica gerada pelo modelo leva a busca a itens que a descrição original não alcança; com ela e com a base de conhecimento, o código correto esteve entre os candidatos entregues ao modelo em 78,0\% dos produtos de teste, contra 62,0\% entre os 40 primeiros resultados da busca sozinha. A busca e a base de conhecimento continuam indispensáveis, pois limitam as respostas a códigos existentes e trazem os candidatos, mas o ganho de 20 pontos em primeiro lugar mostra que a escolha feita pelo modelo alcança um acerto que elas, sozinhas, não alcançam.
+No conjunto de teste, a versão final acertou em primeiro lugar 48,0\% dos produtos, contra 20,0\% da busca sozinha e 28,0\% da melhor combinação sem modelo: como a versão final também consulta a base de conhecimento, a comparação justa é com esta última, em relação à qual o LLM acrescentou 20 pontos percentuais em primeiro lugar e 12 pontos entre as três opções. Como as duas medições usaram os mesmos 50 produtos, a diferença foi verificada pelo teste exato de McNemar: em primeiro lugar, a versão com o modelo acertou 10 produtos que a combinação sem ele errou, e o inverso não ocorreu ($p = 0{,}002$); entre as três opções, foram 10 contra 4 ($p = 0{,}18$), diferença que não é estatisticamente significativa com esse número de produtos. A diferença tem duas origens. A primeira é a escolha: a busca devolve dezenas de candidatos, muitos de palavras coincidentes, e o modelo identifica entre eles o que corresponde ao produto. A segunda é a análise do produto: a descrição técnica gerada pelo modelo leva a busca a itens que a descrição original não alcança; com ela e com a base de conhecimento, o código correto esteve entre os candidatos entregues ao modelo em 78,0\% dos produtos de teste, contra 62,0\% entre os 40 primeiros resultados da busca sozinha. A busca e a base de conhecimento continuam indispensáveis, pois limitam as respostas a códigos existentes e trazem os candidatos, mas o ganho de 20 pontos em primeiro lugar mostra que a escolha feita pelo modelo alcança um acerto que elas, sozinhas, não alcançam.
 
 \section{Resultado da Versão Final no Conjunto de Teste}
 
@@ -162,45 +204,47 @@ A versão final foi medida uma única vez no TESTE2, depois de todas as decisõe
 \centering
 \caption{Resultado no conjunto de teste TESTE2 (50 produtos)}
 \label{tab:teste2}
-\begin{tabular}{p{6.4cm} c c}
+\begin{tabular}{p{5.6cm} c c}
 \hline
 \textbf{Métrica} & \textbf{Versão da 1ª fase} & \textbf{Versão final} \\
 \hline
-Acerto em 1º lugar & 32,0\% & 48,0\% \\
-Acerto entre as 3 opções & 48,0\% & 58,0\% \\
-Código correto entre os candidatos da busca & 64,0\% & 78,0\% \\
-Capítulo correto & -- & 72,0\% \\
+Acerto em 1º lugar & 32,0\% (20,8--45,8) & 48,0\% (34,8--61,5) \\
+Acerto entre as 3 opções & 48,0\% (34,8--61,5) & 58,0\% (44,2--70,6) \\
+Código correto entre os candidatos da busca & 64,0\% (50,1--75,9) & 78,0\% (64,8--87,2) \\
+Capítulo correto & -- & 72,0\% (58,3--82,5) \\
 Tempo médio por produto & 13,4 s & 13,7 s \\
 \hline
 \end{tabular}
-\fonte{O autor (2026).}
+\fonte{O autor (2026). Entre parênteses, o intervalo de confiança de 95\% (Wilson).}
 \end{table}
 
-O resultado no teste é inferior ao do desenvolvimento (64,4\% e 75,6\%), diferença esperada, pois os recursos da segunda fase foram escolhidos observando os erros dos conjuntos de desenvolvimento. Ainda assim, a versão final melhorou em 16 pontos percentuais o acerto em primeiro lugar e em 10 pontos o acerto entre as três opções em relação à versão da primeira fase, sem aumento de tempo.
+O resultado no teste é inferior ao do desenvolvimento (64,4\% e 75,6\%), diferença esperada, pois os recursos da segunda fase foram escolhidos observando os erros dos conjuntos de desenvolvimento. Ainda assim, a versão final melhorou em 16 pontos percentuais o acerto em primeiro lugar e em 10 pontos o acerto entre as três opções em relação à versão da primeira fase, sem aumento de tempo. Essa melhora, porém, não é estatisticamente significativa com 50 produtos: pelo teste de McNemar, a versão final acertou em primeiro lugar 13 produtos que a versão da primeira fase errou, e o inverso ocorreu em 5 ($p = 0{,}10$); entre as três opções, foram 10 contra 5 ($p = 0{,}30$). Os intervalos de confiança, com cerca de 27 pontos de largura, mostram a mesma limitação.
 
-O resultado varia fortemente com o setor do produto. Nos 18 produtos automotivos do TESTE2, a versão final acertou 15 em primeiro lugar (83,3\%), e os mesmos 15 entre as três opções; nos 32 produtos de outros setores, acertou 9 em primeiro lugar (28,1\%) e 14 entre as três opções (43,8\%). A base de conhecimento, formada apenas por autopeças, explica boa parte dessa diferença, e o resultado automotivo é o mais representativo do uso real do Lux Auto, voltado a oficinas mecânicas.
+O resultado varia fortemente com o setor do produto. Nos 18 produtos automotivos do TESTE2, a versão final acertou 15 em primeiro lugar (83,3\%; IC 95\%: 60,8\% a 94,2\%), e os mesmos 15 entre as três opções; nos 32 produtos de outros setores, acertou 9 em primeiro lugar (28,1\%; IC 95\%: 15,6\% a 45,4\%) e 14 entre as três opções (43,8\%). Com apenas 18 produtos, o intervalo do recorte automotivo é largo, e seu limite inferior fica abaixo da meta de 75\%. A base de conhecimento, formada apenas por autopeças, explica boa parte dessa diferença, e o resultado automotivo é o mais representativo do uso real do Lux Auto, voltado a oficinas mecânicas.
 
 \section{Análise dos Erros da Versão Final}
 
-Na versão final, o código correto ficou fora das três opções em 21 dos 50 produtos de teste. A Tabela~\ref{tab:erros} classifica esses erros pelo nível da hierarquia em que ocorreram.
+Na versão final, o código correto ficou fora das três opções em 21 dos 50 produtos de teste. O Quadro~\ref{qua:erros} classifica esses erros pelo nível da hierarquia em que ocorreram.
 
-\begin{table}[H]
+\begin{quadro}[H]
 \centering
 \caption{Erros da versão final no TESTE2, por nível da hierarquia}
-\label{tab:erros}
-\begin{tabular}{p{4.4cm} c p{8.6cm}}
+\label{qua:erros}
+\begin{tabular}{|p{4.2cm}|c|p{8.4cm}|}
 \hline
 \textbf{Tipo de erro} & \textbf{Casos} & \textbf{Produtos} \\
 \hline
 Item errado na posição correta & 6 & bronzina de biela, multímetro, bola de basquete, aspirador de pó, frango congelado, teclado USB \\
+\hline
 Posição errada no capítulo correto & 1 & sal refinado \\
+\hline
 Capítulo errado & 14 & calota, jaqueta de couro, mesa de jantar, fogão, colchão, mochila, \textit{pendrive}, aparelho de barbear, vestido, fita isolante, esmalte, amaciante, lençol, \textit{mouse} \\
 \hline
 \textbf{Total} & \textbf{21} & \\
 \hline
 \end{tabular}
 \fonte{O autor (2026).}
-\end{table}
+\end{quadro}
 
 Diferentemente da primeira fase, em que metade dos erros ocorria no último nível, a maior parte dos erros restantes é de capítulo, e em 11 dos 21 casos o código correto nem chegou aos candidatos da busca. São produtos cujo nome comercial está longe do texto oficial ou cuja classificação depende de uma regra da tabela, e não do nome: a jaqueta de couro foi classificada como vestuário de tecido, pois a NCM a classifica entre as obras de couro (42.03); a mesa de jantar, como utensílio de madeira para mesa, e não como móvel; o \textit{pendrive}, como unidade de memória de computador (84.71), quando a NCM o classifica entre os suportes de armazenamento (85.23); o \textit{mouse}, como aparelho elétrico genérico, e não como periférico de computador; e a fita isolante, como fita de tecido com borracha, e não como fita de plástico (39.19). Nesses casos, a descrição técnica gerada pelo modelo descreveu corretamente o produto, mas não com os termos que levariam a busca à posição certa.
 
@@ -208,9 +252,9 @@ Entre os produtos automotivos, os três erros foram a bronzina de biela, cujo c�
 
 \section{Atendimento às Metas do Projeto}
 
-O projeto estabeleceu como critérios de sucesso uma taxa de detecção de pelo menos 85\% e uma taxa de acerto das correções de pelo menos 75\%; a meta de tempo de até 30 segundos por produto foi adotada depois, como critério de viabilidade. Para os códigos inválidos, objeto da meta de detecção do projeto, ela foi atingida: todos foram detectados, sem falsos positivos. Para os códigos válidos, porém incorretos, que o projeto não previa, o resultado depende do tipo de erro: todos os 40 erros reais da Loja B foram apontados, mas, no conjunto de teste, foram apontados 78,0\% dos erros plantados, abaixo dos 85\%, por causa dos erros entre itens vizinhos de uma mesma posição; a acurácia, considerando também os produtos corretos, foi de 86,0\%, com apenas 6,0\% de alarmes falsos. A meta de tempo também foi atingida nas medições de avaliação, com 13,7 segundos por sugestão e até 25 segundos por verificação.
+O projeto estabeleceu como critérios de sucesso uma taxa de detecção de pelo menos 85\% e uma taxa de acerto das correções de pelo menos 75\%; a meta de tempo de até 30 segundos por produto foi adotada depois, como critério de viabilidade. A meta de detecção foi atingida para os códigos inválidos, que eram o objeto de detecção previsto no projeto: todos foram detectados, sem falsos positivos. Para os códigos válidos, porém incorretos, que o projeto não previa, a meta não foi atingida: no conjunto de teste, foram apontados 78,0\% dos erros plantados (IC 95\%: 64,8\% a 87,2\%), e 63,3\% sem contar os erros de troca, principalmente por causa dos erros entre itens vizinhos de uma mesma posição. Nos erros reais da Loja B, todos os 40 foram apontados, mas com 22,5\% de alarmes falsos entre os produtos presumidos corretos. A meta de tempo foi atingida nas medições de avaliação, com 13,7 segundos por sugestão e até 25 segundos por verificação, embora execuções posteriores tenham superado esse limite (seção~\ref{sec:limitacoes}).
 
-A meta de acerto das correções foi atingida apenas no recorte automotivo. No conjunto de teste completo, o código correto esteve em primeiro lugar em 48,0\% dos produtos e entre as três opções em 58,0\%, abaixo dos 75\%. Nos produtos automotivos, que correspondem ao uso real do ERP, o acerto foi de 83,3\% em primeiro lugar, acima da meta, mas com apenas 18 produtos, o que torna esse número menos preciso.
+A meta de acerto das correções não foi atingida no conjunto completo e foi superada, como estimativa pontual, apenas no recorte automotivo. No conjunto de teste completo, o código correto esteve em primeiro lugar em 48,0\% dos produtos e entre as três opções em 58,0\%, abaixo dos 75\%. Nos produtos automotivos, que correspondem ao uso real do ERP, o acerto em primeiro lugar foi de 83,3\%, acima da meta, mas, com apenas 18 produtos, o intervalo de confiança vai de 60,8\% a 94,2\%, de modo que não se pode afirmar que a meta foi atingida nesse recorte; o resultado é um indício favorável, a ser confirmado com mais produtos.
 
 Esses números devem ser lidos à luz do fluxo com supervisão humana. Nenhuma sugestão continha código inexistente, já que as respostas são restritas aos códigos da tabela, e nenhum código é gravado sem aprovação. O sistema, portanto, não substitui o conhecimento fiscal do operador ou do suporte, mas reduz o esforço de classificação, impede que o erro mais grave, o código inexistente ou extinto, chegue à emissão da nota e aponta códigos válidos que provavelmente pertencem a outro produto.
 
@@ -218,21 +262,23 @@ Esses números devem ser lidos à luz do fluxo com supervisão humana. Nenhuma s
 
 Quatro observações gerais emergem dos experimentos. A primeira é que restringir o papel do modelo foi mais eficaz do que ampliar sua autonomia. O agente com ferramentas, mais próximo da proposta original, produziu códigos sem relação com a busca e exigia várias chamadas por produto; a arquitetura de busca e escolha, em que o programa controla o fluxo e o modelo apenas escolhe entre candidatos verificados, eliminou a possibilidade de código inventado e reduziu o tempo e a instabilidade. Esse resultado converge com a recomendação da literatura de usar o LLM como ferramenta de proposição subordinada a mecanismos de verificação e à decisão humana \cite{Natarajan2024AI2L,huang2025hallucination} e com a arquitetura proposta por \citeonline{zhang2026hs} para o SH, em que o fluxo também é fixo e o modelo atua em etapas restritas.
 
-A segunda é que, mesmo restrito, o modelo contribui de forma substancial para o acerto: no teste, a busca combinada com a base de conhecimento, sem modelo, acertou 28\% em primeiro lugar; com ele, 48\%. O papel do modelo não é conhecer a tabela, que ele recebe pronta, mas interpretar a descrição comercial e escolher entre textos técnicos parecidos, justamente a parte que regras e buscas lexicais não resolvem.
+A segunda é que, mesmo restrito, o modelo contribui de forma substancial para o acerto: no teste, a busca combinada com a base de conhecimento, sem modelo, acertou 28\% em primeiro lugar; com ele, 48\%, diferença estatisticamente significativa nos mesmos produtos ($p = 0{,}002$). O papel do modelo não é conhecer a tabela, que ele recebe pronta, mas interpretar a descrição comercial e escolher entre textos técnicos parecidos, justamente a parte que regras e buscas lexicais não resolvem.
 
-A terceira é que exemplos reais valem mais do que ajustes no \textit{prompt}. As alterações de \textit{prompt} e de busca da segunda fase trouxeram ganhos de poucos pontos, enquanto a base de conhecimento elevou o acerto automotivo de 58\% para 90\% no desenvolvimento e resultou em 83\% no teste. Esse resultado aproxima o protótipo dos classificadores supervisionados de NCM \cite{batista2018ncm,pinheiro2022ncm}, que dependem de grandes volumes de exemplos, mas sem treinamento: basta inserir produtos classificados na base. Ao mesmo tempo, o caso da Loja B mostra que exemplos reais trazem erros reais, e que filtrá-los e apontá-los é parte do problema.
+A terceira, restrita às condições deste trabalho, é que exemplos reais renderam mais do que ajustes no \textit{prompt}. As alterações de \textit{prompt} e de busca da segunda fase trouxeram ganhos de poucos pontos, enquanto a base de conhecimento elevou o acerto automotivo de 58\% para 90\% no desenvolvimento e resultou em 83\% no teste. Esse resultado aproxima o protótipo dos classificadores supervisionados de NCM \cite{batista2018ncm,pinheiro2022ncm}, que dependem de grandes volumes de exemplos, mas sem treinamento: basta inserir produtos classificados na base. Ao mesmo tempo, o caso da Loja B mostra que exemplos reais trazem erros reais, e que filtrá-los e apontá-los é parte do problema. Essa observação não é uma afirmação geral: ela foi obtida com um modelo pequeno, no setor automotivo e com ajustes de \textit{prompt} aplicados sobre uma arquitetura já restrita, e pode ser diferente em outros domínios ou com outros modelos.
 
 A quarta é metodológica: o resultado de 86,7\% no conjunto usado para os primeiros ajustes caiu para 42,4\% em casos novos, e, na segunda fase, o resultado de 75,6\% no desenvolvimento correspondeu a 58,0\% no teste. Sem a separação entre desenvolvimento e teste, o trabalho teria relatado um desempenho substancialmente maior do que o real.
 
 \subsection{Limitações e Ameaças à Validade}
+\label{sec:limitacoes}
 
 Os resultados devem ser interpretados considerando as seguintes limitações:
 
 \begin{itemize}
-    \item \textbf{Tamanho dos conjuntos}: com 50 produtos de teste, cada produto equivale a 2 pontos percentuais, e, no recorte automotivo, a cerca de 6 pontos; diferenças pequenas entre versões não são estatisticamente conclusivas;
-    \item \textbf{Gabarito}: a classificação correta foi conferida pelo autor na tabela oficial, e não por um classificador fiscal certificado; em produtos ambíguos, foram aceitos todos os códigos plausíveis;
+    \item \textbf{Tamanho dos conjuntos}: com 50 produtos de teste, cada produto equivale a 2 pontos percentuais, e os intervalos de confiança de 95\% têm cerca de 27 pontos de largura; no recorte automotivo, cada produto equivale a cerca de 6 pontos. Por isso, a melhora da versão final em relação à primeira fase não é estatisticamente significativa, embora a contribuição do modelo em primeiro lugar seja;
+    \item \textbf{Gabarito}: tanto os produtos de avaliação quanto a classificação correta de cada um foram definidos pelo autor, que conferiu os códigos na tabela oficial, e não por um classificador fiscal certificado; em produtos ambíguos, foram aceitos todos os códigos plausíveis;
+    \item \textbf{Base da tabela}: a qualidade da extração da tabela NCM do PDF oficial não foi medida de forma sistemática, e defeitos remanescentes, como palavras emendadas, podem prejudicar a busca;
     \item \textbf{Erros plantados e presumidos}: na detecção de NCM incorreto, os erros do DEV2 e do TESTE2 foram plantados por sorteio, e os produtos considerados corretos da Loja B não foram conferidos um a um, de modo que parte dos alarmes falsos pode corresponder a erros reais;
     \item \textbf{Representatividade das bases}: as duas lojas são do setor de autopeças, o que explica a diferença de desempenho entre setores; a base de conhecimento não representa empresas de outros ramos;
     \item \textbf{Dados fictícios na sugestão}: os produtos dos conjuntos de sugestão foram escritos para os testes, e não extraídos de clientes; descrições reais tendem a ser mais abreviadas e ruidosas;
-    \item \textbf{Infraestrutura}: os tempos foram medidos em uma única máquina, e o servidor local de modelos apresentou instabilidades ao longo do trabalho, que podem ter afetado algumas das medições de tempo; além disso, em uma execução do protótipo realizada após a avaliação, com o processo em segundo plano lendo o ERP, cinco de dez verificações levaram mais de 30 segundos (até 42 segundos), o que indica que o tempo em uso real pode superar o medido.
+    \item \textbf{Infraestrutura}: os tempos foram medidos em uma única máquina, e o servidor local de modelos apresentou instabilidades ao longo do trabalho, que podem ter afetado algumas das medições de tempo; além disso, em uma execução do protótipo realizada após a avaliação, com o processo em segundo plano lendo o ERP, cinco de dez verificações levaram mais de 30 segundos (até 42 segundos), o que indica que o tempo em uso real pode superar o medido. A execução em segundo plano e a notificação foram verificadas apenas nessas execuções informais, sem uma avaliação controlada.
 \end{itemize}
