@@ -3,13 +3,13 @@
 
 Este capítulo descreve a arquitetura e a implementação do protótipo. Primeiro, apresenta-se a visão geral da solução final; em seguida, cada componente é detalhado: a base local da tabela NCM, a detecção de produtos com NCM inválido, o processo de sugestão, a base de conhecimento formada por produtos de outras empresas, a verificação de produtos com NCM possivelmente incorreto, a execução em segundo plano e a interface de supervisão. Ao final, descreve-se a evolução das versões testadas ao longo do trabalho, incluindo as que foram descartadas e os motivos.
 
-\section{Visão Geral da Arquitetura}
+\section{Visão Geral do Protótipo}
 
-A Figura~\ref{fig:arquitetura_final} apresenta a arquitetura final. O protótipo é uma aplicação independente do ERP, que se conecta ao mesmo banco de dados Firebird e não exige nenhuma alteração no código-fonte do Lux Auto. Um processo em segundo plano consulta periodicamente o banco e identifica produtos com NCM inválido; em lotes menores, também verifica produtos com NCM válido, em busca de códigos que existem, mas parecem pertencer a outro tipo de produto. Para cada produto, o processo de sugestão consulta a base local com a tabela NCM, a base de conhecimento com produtos já classificados por outras empresas e o modelo de linguagem, executado pelo Ollama, e grava as três opções mais prováveis em um cache local. O operador é avisado por uma notificação do Windows e, na interface Streamlit, escolhe uma das opções; somente então o NCM é gravado no cadastro do produto.
+A Figura~\ref{fig:arquitetura_final} apresenta o fluxo de funcionamento do protótipo, da leitura do banco do ERP até a gravação aprovada pelo operador. O protótipo é uma aplicação independente do ERP, que se conecta ao mesmo banco de dados Firebird e não exige nenhuma alteração no código-fonte do Lux Auto. Um processo em segundo plano consulta periodicamente o banco e identifica produtos com NCM inválido; em lotes menores, também verifica produtos com NCM válido, em busca de códigos que existem, mas parecem pertencer a outro tipo de produto. Para cada produto, o processo de sugestão consulta a base local com a tabela NCM, a base de conhecimento com produtos já classificados por outras empresas e o modelo de linguagem, executado pelo Ollama, e grava as três opções mais prováveis em um cache local. O operador é avisado por uma notificação do Windows e, na interface Streamlit, escolhe uma das opções; somente então o NCM é gravado no cadastro do produto. Todos esses componentes, inclusive o modelo de linguagem, são executados em um único computador da loja; nos testes, foi o notebook descrito na seção~\ref{sec:ambiente}.
 
 \begin{figure}[H]
     \centering
-    \caption{Arquitetura final do protótipo}
+    \caption{Fluxograma de funcionamento do protótipo}
     \label{fig:arquitetura_final}
     \begin{tikzpicture}[
         node distance=0.9cm and 1.3cm,
@@ -189,14 +189,14 @@ A Figura~\ref{fig:tela_suspeito} mostra um produto apontado pela verificação n
 
 A camada de acesso ao banco impõe duas restrições. Toda consulta de leitura passa por uma função que só aceita comandos \texttt{SELECT}. A gravação passa por outra função, que só aceita comandos \texttt{UPDATE} com parâmetros, e é chamada apenas pelo botão de aprovação da interface, com um comando fixo: \texttt{UPDATE PRODUTO SET NCM = ? WHERE CODIGO = ?}. Como o código gravado é sempre um dos códigos existentes na tabela, apresentados ao operador, não há como o sistema gravar um código inventado. Por controlar alterações no banco de produção, a interface é servida apenas para o próprio computador (\textit{localhost}).
 
-\section{Evolução das Versões do Processo de Sugestão}
+\section{Evolução das Versões da Arquitetura de Sugestão}
 \label{sec:evolucao}
 
 O processo de sugestão (seção~\ref{sec:sugestao}) passou por várias versões. Cada versão corresponde a uma arquitetura diferente desse processo, isto é, a uma forma diferente de combinar a busca e o modelo de linguagem para chegar às opções, e cada uma foi motivada pelos erros da anterior. A detecção de códigos inválidos, a execução em segundo plano e a interface de supervisão não mudaram entre as versões. O Quadro~\ref{qua:versoes} resume essa evolução; os resultados quantitativos são apresentados no Capítulo~\ref{cap:resultados}.
 
 \begin{quadro}[H]
 \centering
-\caption{Versões do processo de sugestão avaliadas}
+\caption{Versões da arquitetura de sugestão avaliadas}
 \label{qua:versoes}
 \begin{tabular}{|p{3.3cm}|p{6.2cm}|p{4.7cm}|}
 \hline

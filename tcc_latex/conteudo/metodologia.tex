@@ -37,8 +37,9 @@ A segunda etapa compreendeu a construção de uma base local com a tabela NCM vi
 \end{figure}
 
 \section{Ambiente Experimental}
+\label{sec:ambiente}
 
-Todos os experimentos foram executados localmente, em um notebook com processador AMD Ryzen AI 7 350, 31~GB de memória RAM e placa de vídeo NVIDIA GeForce RTX 5060 Laptop com 8~GB de VRAM, sob o sistema operacional Windows 11. O protótipo foi desenvolvido em Python 3.13, e os modelos de linguagem foram servidos pelo Ollama, com quantização de 4 \textit{bits} (formato Q4\_K\_M), temperatura zero e janela de contexto de 8.192 \textit{tokens}. O Quadro~\ref{qua:ferramentas} resume as ferramentas utilizadas.
+Todos os experimentos foram executados localmente, em um notebook com processador AMD Ryzen AI 7 350, 31~GB de memória RAM e placa de vídeo NVIDIA GeForce RTX 5060 Laptop com 8~GB de VRAM, sob o sistema operacional Windows 11. O protótipo foi desenvolvido em Python 3.13, e os modelos de linguagem foram servidos pelo Ollama, com quantização de 4 \textit{bits} (formato Q4\_K\_M), temperatura zero e janela de contexto de 8.192 \textit{tokens}. Não foram feitos testes em computadores sem placa de vídeo dedicada (seção~\ref{sec:limitacoes}). O Quadro~\ref{qua:ferramentas} resume as ferramentas utilizadas.
 
 \begin{quadro}[H]
 \centering
@@ -115,20 +116,54 @@ A detecção foi avaliada em três tipos de casos. Para os códigos inválidos, 
 
 \section{Métricas}
 
-A avaliação considera duas dimensões principais, detecção e sugestão, complementadas por métricas que ajudam a localizar a origem dos erros. As definições seguem as medidas usuais de avaliação de classificadores e de sistemas de recuperação de informação \cite{manning2008ir,sokolova2009measures}, e o acerto entre as primeiras opções (\textit{top-k}) é a medida também usada nos trabalhos correlatos de classificação no SH \cite{lee2021hs,zhang2026hs}:
+A avaliação considera duas dimensões principais, detecção e sugestão, complementadas por métricas que ajudam a localizar a origem dos erros.
+
+As métricas de detecção seguem as medidas usuais de avaliação de classificadores binários \cite{sokolova2009measures,manning2008ir}. Considerando como positivos os produtos com NCM errado, chamam-se verdadeiros positivos ($VP$) os produtos com erro apontados pelo sistema; falsos negativos ($FN$), os produtos com erro não apontados; falsos positivos ($FP$), os produtos corretos apontados indevidamente; e verdadeiros negativos ($VN$), os produtos corretos não apontados. A partir dessas contagens, definem-se:
 
 \begin{itemize}
-    \item \textbf{Taxa de detecção}: proporção dos produtos com NCM inválido ou incorreto que foram apontados pelo sistema, equivalente à revocação (sensibilidade) da classe dos produtos com erro;
-    \item \textbf{Taxa de alarme falso}: proporção dos produtos com NCM correto que foram apontados indevidamente, isto é, a taxa de falsos positivos;
-    \item \textbf{Acurácia da detecção}: proporção de casos, com e sem erro, em que o sistema decidiu corretamente;
-    \item \textbf{Acerto em 1º lugar}: proporção dos produtos em que a primeira opção sugerida é um código correto;
-    \item \textbf{Acerto entre as 3 opções} (\textit{top-3}): proporção dos produtos em que um código correto aparece entre as três opções apresentadas ao operador. Como a decisão final é humana, essa é a métrica que melhor representa a utilidade prática do sistema;
-    \item \textbf{Capítulo correto}: proporção dos produtos em que o capítulo escolhido pelo modelo contém a resposta, o que permite separar erros de ``que tipo de produto é este'' de erros de escolha do item;
-    \item \textbf{Cobertura da busca}: proporção dos produtos em que o código correto está entre os candidatos entregues ao modelo, o que separa erros de recuperação de erros de escolha;
-    \item \textbf{Tempo médio por produto}: tempo de ponta a ponta para gerar as sugestões de um produto.
+    \item \textbf{Taxa de detecção}: proporção dos produtos com erro que foram apontados, equivalente à revocação, ou sensibilidade \cite{sokolova2009measures}:
+    \begin{equation}
+    \label{eq:deteccao}
+    \mathrm{Detec\textrm{çã}o} = \frac{VP}{VP + FN}
+    \end{equation}
+    \item \textbf{Taxa de alarme falso}: proporção dos produtos corretos apontados indevidamente, isto é, a taxa de falsos positivos \cite{sokolova2009measures}:
+    \begin{equation}
+    \label{eq:alarme}
+    \mathrm{Alarme\ falso} = \frac{FP}{FP + VN}
+    \end{equation}
+    \item \textbf{Acurácia da detecção}: proporção dos casos, com e sem erro, em que o sistema decidiu corretamente \cite{sokolova2009measures}:
+    \begin{equation}
+    \label{eq:acuracia}
+    \mathrm{Acur\acute{a}cia} = \frac{VP + VN}{VP + VN + FP + FN}
+    \end{equation}
 \end{itemize}
 
-Como os conjuntos são pequenos, as proporções medidas no conjunto de teste são acompanhadas de intervalos de confiança de 95\%, calculados pelo método de Wilson, adequado a amostras pequenas e a proporções próximas de 0 ou de 100\% \cite{wilson1927}. Quando duas versões são medidas nos mesmos produtos, a diferença entre elas é verificada pelo teste exato de McNemar, que considera apenas os produtos em que as duas versões discordam \cite{mcnemar1947}; diferenças com $p < 0{,}05$ são consideradas estatisticamente significativas.
+As métricas de sugestão são proporções sobre os $N$ produtos de um conjunto. Sendo $C_i$ o conjunto de códigos aceitos como corretos para o produto $i$ e $o_{i,j}$ a opção sugerida na posição $j$, o acerto entre as $k$ primeiras opções (\textit{top-k}), medida usual quando o sistema apresenta uma lista ordenada de respostas \cite{manning2008ir} e também usada nos trabalhos correlatos de classificação no SH \cite{lee2021hs,zhang2026hs}, é:
+\begin{equation}
+\label{eq:topk}
+\mathrm{Acerto@}k = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}\left[\, \exists\, j \le k : o_{i,j} \in C_i \,\right]
+\end{equation}
+em que $\mathbf{1}[\cdot]$ vale 1 quando a condição é verdadeira e 0 caso contrário. A partir dela, são medidos:
+
+\begin{itemize}
+    \item \textbf{Acerto em 1º lugar}: Acerto@1, a proporção dos produtos em que a primeira opção sugerida é um código correto;
+    \item \textbf{Acerto entre as 3 opções} (\textit{top-3}): Acerto@3, a proporção dos produtos em que um código correto aparece entre as três opções apresentadas ao operador. Como a decisão final é humana, essa é a métrica que melhor representa a utilidade prática do sistema;
+    \item \textbf{Capítulo correto}: a mesma proporção, considerando o capítulo escolhido pelo modelo no lugar das opções, o que permite separar erros de ``que tipo de produto é este'' de erros de escolha do item;
+    \item \textbf{Cobertura da busca}: a mesma proporção, considerando a lista de candidatos entregue ao modelo no lugar das opções, o que separa erros de recuperação de erros de escolha;
+    \item \textbf{Tempo médio por produto}: a média aritmética $\bar{t} = \frac{1}{N}\sum_{i=1}^{N} t_i$, em que $t_i$ é o tempo de ponta a ponta para gerar as sugestões do produto $i$.
+\end{itemize}
+
+Como os conjuntos são pequenos, as proporções medidas no conjunto de teste são acompanhadas de intervalos de confiança de 95\%, calculados pelo método de Wilson \cite{wilson1927}. Para uma proporção observada $\hat{p} = x/n$ e $z = 1{,}96$, os limites do intervalo são:
+\begin{equation}
+\label{eq:wilson}
+\frac{\displaystyle \hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{\displaystyle 1 + \frac{z^2}{n}}
+\end{equation}
+Esse método é adequado a amostras pequenas e a proporções próximas de 0 ou de 100\%, casos em que o intervalo baseado na aproximação normal pode ultrapassar esses limites. Quando duas versões são medidas nos mesmos produtos, a diferença entre elas é verificada pelo teste de McNemar \cite{mcnemar1947}, em sua forma exata, que considera apenas os produtos em que as duas versões discordam. Sendo $b$ o número de produtos em que só a primeira versão acerta e $c$ o número em que só a segunda acerta, o valor-$p$ bilateral é:
+\begin{equation}
+\label{eq:mcnemar}
+p = \min\left(1,\; 2 \sum_{i=0}^{\min(b,c)} {b+c \choose i}\, 0{,}5^{\,b+c} \right)
+\end{equation}
+Diferenças com $p < 0{,}05$ são consideradas estatisticamente significativas.
 
 O projeto definiu como critérios de sucesso uma taxa de detecção de pelo menos 85\% e uma taxa de acerto das correções de pelo menos 75\%, mas não definiu uma meta de tempo. Para avaliar a eficiência mencionada na pergunta de pesquisa, adotou-se um limite de 30 segundos por produto. O valor decorre do modo de uso do protótipo: as sugestões são geradas em segundo plano, e, com 30 segundos por produto, um computador convencional processa cerca de mil produtos em uma noite de oito horas, volume compatível com a revisão inicial do cadastro de uma loja ou com os cadastros novos de vários dias. Como esse limite foi definido após as medições, ele deve ser lido como critério de viabilidade de uso, e não como hipótese testada. Cada execução da avaliação registra, para cada produto, as opções sugeridas, a resposta esperada, o capítulo escolhido, a interpretação feita pelo modelo e o tempo gasto, em arquivos disponíveis no repositório, de forma que os resultados possam ser auditados e reproduzidos.
 

@@ -81,7 +81,28 @@ Acurácia & 86/100 (86,0\%; 77,9--91,5) & 71/80 (88,8\%; 80,0--94,0) \\
 \fonte{O autor (2026). Entre parênteses, a proporção e o intervalo de confiança de 95\% (Wilson).}
 \end{table}
 
-Os erros de troca, em que o código pertence a um produto de outro tipo, são os mais fáceis de perceber e elevam a taxa total: sem eles, a detecção cai para 63,3\%, e os erros de vizinho continuam os mais difíceis, o que confirma o observado no desenvolvimento. O alarme falso também depende do conjunto: 6,0\% nos produtos corretos do TESTE2, cujas descrições foram escritas para os testes, e 22,5\% nos produtos presumidos corretos da Loja B, que têm descrições reais, mais abreviadas, e entre os quais há erros reais da própria loja. Entre as regras não adotadas, a que inclui a comparação lado a lado teria apontado mais erros de vizinho (10/15), com acurácia de 88,0\% e alarme falso de 14,0\%; a escolha, feita no desenvolvimento, não foi alterada após a medição. A regra adotada privilegia, portanto, poucos alarmes falsos, o que é desejável em uma verificação que percorre todo o cadastro, em troca de deixar passar parte dos erros mais sutis.
+Os erros de troca, em que o código pertence a um produto de outro tipo, são os mais fáceis de perceber e elevam a taxa total: sem eles, a detecção cai para 63,3\%, e os erros de vizinho continuam os mais difíceis, o que confirma o observado no desenvolvimento. O alarme falso também depende do conjunto: 6,0\% nos produtos corretos do TESTE2, cujas descrições foram escritas para os testes, e 22,5\% nos produtos presumidos corretos da Loja B, que têm descrições reais, mais abreviadas, e entre os quais há erros reais da própria loja. A Tabela~\ref{tab:regras_teste2} compara, no TESTE2, as mesmas regras avaliadas no desenvolvimento (Tabela~\ref{tab:regras_deteccao}).
+
+\begin{table}[H]
+\centering
+\caption{Regras de detecção de NCM incorreto no TESTE2}
+\label{tab:regras_teste2}
+\small
+\begin{tabular}{p{5.0cm} c c c c c c}
+\hline
+ & & & \multicolumn{4}{c}{\textbf{Erros apontados}} \\
+\textbf{Regra} & \textbf{Acurácia} & \textbf{Alarme falso} & \textbf{Troca} & \textbf{Capítulo} & \textbf{Vizinho} & \textbf{Total} \\
+\hline
+Fora das 3 opções sugeridas & 79,0\% & 36,0\% & 20/20 & 15/15 & 12/15 & 47/50 \\
+Modelo considera incompatível & 86,0\% & 10,0\% & 20/20 & 14/15 & 7/15 & 41/50 \\
+Fora das 3 opções e (incompatível ou comparação contra) & 88,0\% & 14,0\% & 20/20 & 15/15 & 10/15 & 45/50 \\
+\textbf{Fora das 3 opções e incompatível (adotada)} & \textbf{86,0\%} & \textbf{6,0\%} & \textbf{20/20} & \textbf{14/15} & \textbf{5/15} & \textbf{39/50} \\
+\hline
+\end{tabular}
+\fonte{O autor (2026). Conjunto com 50 produtos corretos e 50 com erro.}
+\end{table}
+
+O resultado repete o padrão do desenvolvimento: as regras que apontam mais erros, como estar fora das três opções sugeridas, pagam com mais alarmes falsos. A regra que inclui a comparação lado a lado teria apontado mais erros de vizinho (10/15), com acurácia de 88,0\% e alarme falso de 14,0\%; a escolha, feita no desenvolvimento, não foi alterada após a medição. A regra adotada privilegia, portanto, poucos alarmes falsos, o que é desejável em uma verificação que percorre todo o cadastro, em troca de deixar passar parte dos erros mais sutis.
 
 O tempo da verificação ficou entre 17 e 25 segundos por produto, pois inclui a sugestão completa e uma pergunta adicional ao modelo.
 
@@ -127,13 +148,13 @@ Tempo médio por produto & 12,5 s & 14,5 s \\
 
 Com candidatos semelhantes, o Qwen3 8B acertou mais, ao custo de cerca de 2 segundos a mais por produto, e foi adotado. Ele foi usado sem o modo de raciocínio explícito, para manter o tempo compatível com o uso diário; o efeito desse modo sobre o acerto não foi avaliado.
 
-\section{Evolução das Versões no Desenvolvimento}
+\section{Evolução das Versões da Arquitetura de Sugestão}
 
-A Tabela~\ref{tab:versoes_fase1} resume a primeira fase, com o Qwen2.5 7B. A versão revisada de busca e escolha foi adotada por não piorar em nenhum conjunto e por acrescentar a análise do produto, a pergunta ao operador e a memória; a navegação hierárquica, que acertava mais o capítulo, acumulou erros nos níveis seguintes e foi mais lenta.
+A Tabela~\ref{tab:versoes_fase1} apresenta o acerto das versões da arquitetura de sugestão da primeira fase (Quadro~\ref{qua:versoes}), com o Qwen2.5 7B. A versão revisada de busca e escolha foi adotada por não piorar em nenhum conjunto e por acrescentar a análise do produto, a pergunta ao operador e a memória; a navegação hierárquica, que acertava mais o capítulo, acumulou erros nos níveis seguintes e foi mais lenta.
 
 \begin{table}[H]
 \centering
-\caption{Versões da primeira fase com o Qwen2.5 7B}
+\caption{Acerto das versões da arquitetura de sugestão na primeira fase (Qwen2.5 7B)}
 \label{tab:versoes_fase1}
 \begin{tabular}{p{3.6cm} c c c c c c}
 \hline
@@ -142,7 +163,7 @@ A Tabela~\ref{tab:versoes_fase1} resume a primeira fase, com o Qwen2.5 7B. A ver
 \hline
 Busca e escolha & 53,7\% & 61,0\% & 14,5 s & 48,5\% & 63,6\% & $\approx$14 s \\
 Navegação hierárquica & 46,3\% & 63,4\% & 22,1 s & 36,4\% & 54,5\% & 65,0 s \\
-Busca e escolha revisada & 58,5\% & 70,7\% & 12,9 s & 48,5\% & 63,6\% & 13,2 s \\
+Busca e escolha revisada (1ª fase) & 58,5\% & 70,7\% & 12,9 s & 48,5\% & 63,6\% & 13,2 s \\
 \hline
 \end{tabular}
 \fonte{O autor (2026). Top-3: código correto entre as três opções apresentadas.}
@@ -152,7 +173,7 @@ A Tabela~\ref{tab:versoes_fase2} mostra a contribuição de cada recurso da segu
 
 \begin{table}[H]
 \centering
-\caption{Contribuição de cada recurso na segunda fase (dev + DEV2, 90 produtos)}
+\caption{Acerto da arquitetura de sugestão na segunda fase, com a inclusão de cada recurso (dev + DEV2, 90 produtos)}
 \label{tab:versoes_fase2}
 \begin{tabular}{p{9.2cm} c c}
 \hline
@@ -280,5 +301,6 @@ Os resultados devem ser interpretados considerando as seguintes limitações:
     \item \textbf{Erros plantados e presumidos}: na detecção de NCM incorreto, os erros do DEV2 e do TESTE2 foram plantados por sorteio, e os produtos considerados corretos da Loja B não foram conferidos um a um, de modo que parte dos alarmes falsos pode corresponder a erros reais;
     \item \textbf{Representatividade das bases}: as duas lojas são do setor de autopeças, o que explica a diferença de desempenho entre setores; a base de conhecimento não representa empresas de outros ramos;
     \item \textbf{Dados fictícios na sugestão}: os produtos dos conjuntos de sugestão foram escritos para os testes, e não extraídos de clientes; descrições reais tendem a ser mais abreviadas e ruidosas;
-    \item \textbf{Infraestrutura}: os tempos foram medidos em uma única máquina, e o servidor local de modelos apresentou instabilidades ao longo do trabalho, que podem ter afetado algumas das medições de tempo; além disso, em uma execução do protótipo realizada após a avaliação, com o processo em segundo plano lendo o ERP, cinco de dez verificações levaram mais de 30 segundos (até 42 segundos), o que indica que o tempo em uso real pode superar o medido. A execução em segundo plano e a notificação foram verificadas apenas nessas execuções informais, sem uma avaliação controlada.
+    \item \textbf{Infraestrutura}: os tempos foram medidos em uma única máquina, e o servidor local de modelos apresentou instabilidades ao longo do trabalho, que podem ter afetado algumas das medições de tempo; além disso, em uma execução do protótipo realizada após a avaliação, com o processo em segundo plano lendo o ERP, cinco de dez verificações levaram mais de 30 segundos (até 42 segundos), o que indica que o tempo em uso real pode superar o medido. A execução em segundo plano e a notificação foram verificadas apenas nessas execuções informais, sem uma avaliação controlada;
+    \item \textbf{Requisitos de hardware}: todos os testes foram feitos em um único notebook com placa de vídeo dedicada (8~GB de VRAM), da qual o modelo usou cerca de 6~GB. O protótipo é executado no computador em que estão o Ollama, o processo em segundo plano e a interface, e muitos computadores de lojas e oficinas não têm placa de vídeo compatível. Nesse caso, o Ollama pode executar o modelo apenas no processador, mas não foram feitos testes nesse cenário. O tempo por produto deve ser bem maior do que o medido, o que pode inviabilizar a sugestão logo após o cadastro, embora não necessariamente a verificação em segundo plano fora do horário de uso.
 \end{itemize}
